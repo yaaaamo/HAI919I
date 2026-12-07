@@ -1,0 +1,23 @@
+-- Question 3.b : contraintes de bonne formation sur MM user stories (Complete OCL)
+-- Remarque : "au moins un critère" et "un epic n'est pas vide" sont déjà
+-- garantis par les multiplicités 1..* du métamodèle.
+import '../metamodels/userstories.ecore'
+
+package userstories
+
+context UserStory
+-- (1) une estimation est strictement positive
+inv estimationPositive: self.estimate > 0
+-- (2) rôle, « je veux » et « afin de » ne sont pas vides
+inv texteNonVide: self.role <> '' and self.want <> '' and self.soThat <> ''
+
+context Epic
+-- (3) pas deux stories identiques (même rôle, même besoin) dans un epic
+inv pasDeStoryEnDouble:
+  self.stories->isUnique(s | s.role.concat('|').concat(s.want))
+
+context Backlog
+-- (4) les epics d'un backlog ont des titres distincts
+inv titresEpicsDistincts: self.epics->isUnique(e | e.title)
+
+endpackage

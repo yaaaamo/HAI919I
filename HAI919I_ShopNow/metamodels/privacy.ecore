@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="privacy" nsURI="http://www.example.org/privacy" nsPrefix="privacy">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+    <details key="invocationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="settingDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="validationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+  </eAnnotations>
+
+  <eClassifiers xsi:type="ecore:EClass" name="Application">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="subjects" lowerBound="1" upperBound="-1"
+        eType="#//DataSubject" containment="true"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="DataSubject">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="C1_portabiliteImpliqueDonneePortable C2_nomsDonneesDistincts C3_droitsDeTypesDistincts"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="C1_portabiliteImpliqueDonneePortable"
+          value="self.rights-&gt;exists(r | r.kind = RightKind::Portability) implies self.data-&gt;exists(d | d.portable)"/>
+      <details key="C2_nomsDonneesDistincts" value="self.data-&gt;isUnique(d | d.name)"/>
+      <details key="C3_droitsDeTypesDistincts" value="self.rights-&gt;isUnique(r | r.kind)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="role" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="data" lowerBound="1" upperBound="-1"
+        eType="#//PersonalData"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="rights" upperBound="-1"
+        eType="#//Right" containment="true" eOpposite="#//Right/subject"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="PersonalData">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="portable" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="Right">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="kind" eType="#//RightKind"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="subject" lowerBound="1"
+        eType="#//DataSubject" eOpposite="#//DataSubject/rights"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EEnum" name="RightKind">
+    <eLiterals name="Access"/>
+    <eLiterals name="Rectification" value="1"/>
+    <eLiterals name="Portability" value="2"/>
+  </eClassifiers>
+</ecore:EPackage>

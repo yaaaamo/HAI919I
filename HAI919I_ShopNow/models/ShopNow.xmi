@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:privacy="http://www.example.org/privacy"
+    xsi:schemaLocation="http://www.example.org/privacy ../metamodels/privacy.ecore">
+  <privacy:Application xmi:id="app" name="ShopNow">
+    <subjects xmi:id="s1" role="client" data="d1 d2 d3">
+      <rights xmi:id="r1" kind="Access"/>
+      <rights xmi:id="r2" kind="Portability"/>
+      <rights xmi:id="r4" kind="Rectification"/>
+    </subjects>
+    <subjects xmi:id="s2" role="vendeur" data="d4 d5">
+      <rights xmi:id="r3" kind="Access"/>
+    </subjects>
+  </privacy:Application>
+  <privacy:PersonalData xmi:id="d1" name="nom" portable="true"/>
+  <privacy:PersonalData xmi:id="d2" name="adresse" portable="true"/>
+  <privacy:PersonalData xmi:id="d3" name="historique d'achats" portable="false"/>
+  <privacy:PersonalData xmi:id="d4" name="nom" portable="true"/>
+  <privacy:PersonalData xmi:id="d5" name="IBAN" portable="false"/>
+</xmi:XMI>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<us:Backlog xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:us="http://www.example.org/userstories"
+    xsi:schemaLocation="http://www.example.org/userstories ../metamodels/userstories.ecore"
+    name="Backlog RGPD ShopNow">
+  <epics title="Droits des personnes concernées">
+    <stories role="client" want="consulter mes données personnelles"
+        soThat="savoir ce qui est traité sur moi" priority="High" estimate="2">
+      <criteria givenClause="un client authentifié" whenClause="il demande l'accès à ses données"
+          thenClause="les données suivantes lui sont présentées : nom, adresse, historique d'achats"/>
+    </stories>
+    <stories role="client" want="récupérer mes données dans un format réutilisable"
+        soThat="les transférer à un autre service" priority="Low" estimate="5">
+      <criteria givenClause="un client authentifié" whenClause="il demande l'export de ses données"
+          thenClause="les données suivantes sont exportées : nom, adresse"/>
+    </stories>
+    <stories role="client" want="corriger mes données personnelles"
+        soThat="qu'elles soient exactes" priority="Medium" estimate="3">
+      <criteria givenClause="un client authentifié" whenClause="il modifie une de ses données"
+          thenClause="la donnée est mise à jour et la modification confirmée"/>
+    </stories>
+    <stories role="vendeur" want="consulter mes données personnelles"
+        soThat="savoir ce qui est traité sur moi" priority="High" estimate="2">
+      <criteria givenClause="un vendeur authentifié" whenClause="il demande l'accès à ses données"
+          thenClause="les données suivantes lui sont présentées : nom, IBAN"/>
+    </stories>
+  </epics>
+</us:Backlog>

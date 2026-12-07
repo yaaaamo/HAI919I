@@ -1,0 +1,22 @@
+-- Question 2 : contraintes OCL sur MM privacy (Complete OCL)
+import '../metamodels/privacy.ecore'
+
+package privacy
+
+context DataSubject
+
+-- C1 : si une catégorie possède un droit de portabilité,
+--      alors elle a au moins une donnée portable
+inv C1_portabiliteImpliqueDonneePortable:
+  self.rights->exists(r | r.kind = RightKind::Portability)
+    implies self.data->exists(d | d.portable)
+
+-- C2 : les données d'une catégorie ont toutes des noms distincts
+inv C2_nomsDonneesDistincts:
+  self.data->isUnique(d | d.name)
+
+-- C3 : une catégorie ne possède pas deux droits de même type
+inv C3_droitsDeTypesDistincts:
+  self.rights->isUnique(r | r.kind)
+
+endpackage
