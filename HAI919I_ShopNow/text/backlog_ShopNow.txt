@@ -1,0 +1,10 @@
+Backlog : Backlog RGPD ShopNow
+Epic : Droits des personnes concernées
+Story [High, 2] : En tant que client, je veux consulter mes données personnelles, afin de savoir ce qui est traité sur moi.
+Critère : Étant donné un client authentifié, quand il demande l'accès à ses données, alors les données suivantes lui sont présentées : nom, adresse, historique d'achats.
+Story [Low, 5] : En tant que client, je veux récupérer mes données dans un format réutilisable, afin de les transférer à un autre service.
+Critère : Étant donné un client authentifié, quand il demande l'export de ses données, alors les données suivantes sont exportées : nom, adresse.
+Story [Medium, 3] : En tant que client, je veux corriger mes données personnelles, afin qu'elles soient exactes.
+Critère : Étant donné un client authentifié, quand il modifie une de ses données, alors la donnée est mise à jour et la modification confirmée.
+Story [High, 2] : En tant que vendeur, je veux consulter mes données personnelles, afin de savoir ce qui est traité sur moi.
+Critère : Étant donné un vendeur authentifié, quand il demande l'accès à ses données, alors les données suivantes lui sont présentées : nom, IBAN.

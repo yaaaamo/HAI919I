@@ -1,0 +1,255 @@
+% =====================================================================
+% Section 6 du rapport (partie B) : à insérer après la section 5, avant les annexes.
+% Mêmes packages que la section 5 (tikz, amssymb).
+% =====================================================================
+
+\section{Question 6 -- Grammaire du backlog et transformation M2T}
+
+\subsection*{6.a -- Grammaire EBNF}
+
+On choisit une syntaxe textuelle simple, avec un élément par ligne. Notation : \texttt{::=}
+signifie « est composé de », \texttt{|} signifie « ou », \texttt{\{ \ldots{} \}} signifie
+« zéro, une ou plusieurs fois », et le texte entre guillemets est écrit tel quel.
+
+{\small
+\begin{verbatim}
+<backlog>   ::= "Backlog : " <texte> <nl> <epic> { <epic> }
+
+<epic>      ::= "Epic : " <texte> <nl> <story> { <story> }
+
+<story>     ::= "Story [" <priorite> ", " <entier> "] : "
+                "En tant que " <texte> ", je veux " <texte> ", " <afin> <texte> "." <nl>
+                <critere> { <critere> }
+
+<critere>   ::= "Critère : Étant donné " <texte> ", quand " <texte>
+                ", alors " <texte> "." <nl>
+
+<afin>      ::= "afin de " | "afin "
+<priorite>  ::= "High" | "Medium" | "Low"
+<entier>    ::= <chiffre> { <chiffre> }
+<chiffre>   ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+<texte>     ::= <caractere> { <caractere> }
+<caractere> ::= tout caractère sauf le retour à la ligne
+<nl>        ::= retour à la ligne
+\end{verbatim}
+}
+
+\textbf{Méthode et correspondance avec le métamodèle.} La grammaire est construite à partir de
+MM user stories ; ce qui ne change pas d'un backlog à l'autre est écrit entre guillemets, ce qui
+change devient un non-terminal.
+
+\begin{center}
+\small
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Dans MM user stories (Q3)} & \textbf{Dans la grammaire} \\ \hline
+une classe (\texttt{Backlog}, \texttt{Epic}, \ldots) & une règle (\texttt{<backlog>}, \texttt{<epic>}, \ldots) \\ \hline
+un attribut (\texttt{name}, \texttt{role}, \texttt{want}, \ldots) & un emplacement \texttt{<texte>} ou \texttt{<entier>} \\ \hline
+une composition \texttt{1..*} (\texttt{epics}, \texttt{stories}, \texttt{criteria}) & \texttt{<x> \{ <x> \}} : au moins un \\ \hline
+l'énumération \texttt{Priority} & \texttt{"High" | "Medium" | "Low"} \\ \hline
+\end{tabular}
+\end{center}
+
+Les formules « En tant que », « je veux », « afin de », « Étant donné », « quand », « alors » ne
+sont pas stockées dans le modèle (choix de la question 3.a) : elles appartiennent à la
+\textbf{syntaxe concrète}, et c'est la grammaire qui les introduit. La règle \texttt{<afin>}
+permet d'écrire « afin qu'elles soient exactes » plutôt que « afin de qu'elles soient exactes ».
+Enfin, \texttt{<texte>} peut contenir des virgules (par exemple « nom, adresse ») : la grammaire
+est volontairement simple et reste lisible par un humain ; un analyseur devrait s'appuyer sur la
+fin de ligne pour découper chaque élément.
+
+\subsection*{6.b -- Des niveaux pour les grammaires ?}
+
+L'analogie tient en grande partie. On peut empiler pour l'espace des grammaires (le texte,
+\emph{grammarware}) des niveaux parallèles à ceux des modèles (\emph{modelware}), comme le
+montre la figure~\ref{fig:niveaux-grammaires}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  lv/.style={font=\bfseries\small, anchor=east},
+  m/.style={draw, fill=blue!8, rounded corners, align=center, text width=4.4cm, minimum height=0.95cm, font=\small},
+  g/.style={draw, fill=orange!10, rounded corners, align=center, text width=4.4cm, minimum height=0.95cm, font=\small},
+  w/.style={draw, fill=gray!10, rounded corners, align=center, text width=11.4cm, minimum height=0.95cm, font=\small},
+  cf/.style={-{Stealth[length=2mm]}, dashed}]
+  \node[font=\bfseries] at (0,1.2) {Modèles (modelware)};
+  \node[font=\bfseries] at (7.0,1.2) {Grammaires (grammarware)};
+  \node[lv] at (-2.6,0)  {M3}; \node[lv] at (-2.6,-2.0) {M2}; \node[lv] at (-2.6,-4.0) {M1}; \node[lv] at (-2.6,-6.0) {M0};
+  \node[m] (m3) at (0,0)    {Ecore\\(réflexif)};
+  \node[m] (m2) at (0,-2.0) {MM user stories};
+  \node[m] (m1) at (0,-4.0) {le backlog ShopNow\\(\texttt{.xmi})};
+  \node[g] (g3) at (7.0,0)    {la notation EBNF\\(décrite en EBNF : réflexive)};
+  \node[g] (g2) at (7.0,-2.0) {la grammaire du backlog (6.a)};
+  \node[g] (g1) at (7.0,-4.0) {le texte du backlog ShopNow\\(\texttt{.txt}, 6.d)};
+  \node[w] (w0) at (3.5,-6.0) {le logiciel ShopNow à construire, les besoins des clients et vendeurs,\\les obligations du RGPD (cf.\ 4.c)};
+  \draw[cf] (m2) -- node[left, font=\footnotesize]{conforme à} (m3);
+  \draw[cf] (m1) -- node[left, font=\footnotesize]{conforme à} (m2);
+  \draw[cf] (g2) -- node[right, font=\footnotesize]{écrite en} (g3);
+  \draw[cf] (g1) -- node[right, font=\footnotesize]{engendré par} (g2);
+  \draw[cf] (m1.south) -- node[left, font=\footnotesize]{spécifie ?} (w0.north -| m1.south);
+  \draw[cf] (g1.south) -- node[right, font=\footnotesize]{spécifie ?} (w0.north -| g1.south);
+  \draw[-{Stealth[length=3mm]}, very thick] (m1) -- node[above, font=\footnotesize]{M2T (6.c)} (g1);
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, gray] (m2) -- node[below, font=\footnotesize, text=gray]{même structure} (g2);
+\end{tikzpicture}
+\caption{Les niveaux côté modèles et côté grammaires. La M2T fait passer d'un espace à l'autre au niveau M1.}
+\label{fig:niveaux-grammaires}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{M3 : la notation EBNF.} C'est le langage qui sert à écrire les grammaires.
+        Comme Ecore, elle est réflexive : on peut écrire la grammaire d'EBNF en EBNF, ce qui
+        évite une régression infinie.
+  \item \textbf{M2 : une grammaire particulière}, celle du backlog (6.a). Elle définit les
+        textes autorisés, comme MM user stories définit les modèles autorisés.
+  \item \textbf{M1 : un texte conforme à cette grammaire}, le backlog ShopNow produit en 6.d.
+  \item \textbf{M0 : ce que le texte décrit.} Comme en 4.c, il s'agit du logiciel à construire
+        et des besoins qu'il doit satisfaire.
+\end{itemize}
+
+\textbf{Ressemblances.}
+\begin{itemize}
+  \item Chaque niveau est décrit par le niveau du dessus, et le sommet est réflexif
+        (Ecore d'un côté, EBNF de l'autre).
+  \item La relation entre M1 et M2 est \textbf{vérifiable par un outil} dans les deux cas : un
+        validateur EMF vérifie qu'un modèle est conforme à son métamodèle, un analyseur
+        syntaxique (\emph{parser}) vérifie qu'un texte est engendré par la grammaire. Nous l'avons
+        fait en 6.d.
+  \item La grammaire de 6.a reprend la structure de MM user stories (tableau de 6.a) : les deux
+        niveaux M2 décrivent le même langage, l'un par sa syntaxe abstraite, l'autre par sa
+        syntaxe concrète.
+\end{itemize}
+
+\textbf{Limites de l'analogie.}
+\begin{itemize}
+  \item \textbf{La relation n'est pas la même.} Un modèle est conforme à un métamodèle : chaque
+        objet est \emph{instance} d'une classe. Un texte est \emph{engendré} par une grammaire :
+        c'est une suite de caractères qu'on peut dériver à partir des règles. Il n'y a pas
+        d'objets, seulement un arbre de dérivation obtenu après analyse.
+  \item \textbf{Un texte est linéaire et arborescent, un modèle est un graphe.} Le texte ne sait
+        pas exprimer directement une référence partagée ou inverse (comme \texttt{data}, partagée,
+        ou \texttt{rights} / \texttt{subject} dans MM privacy) ; il faudrait des noms et une
+        résolution après l'analyse.
+  \item \textbf{La grammaire décrit aussi la présentation} (mots-clés, ponctuation, ordre),
+        alors que le métamodèle ne décrit que le contenu. Un même modèle peut avoir plusieurs
+        grammaires.
+  \item \textbf{Le niveau M0 reste fragile}, pour les mêmes raisons qu'en 4.c : le texte du backlog
+        est prescriptif (il décrit un logiciel qui n'existe pas encore), et la relation
+        « représente » devient « spécifie », sans vérification possible par un outil.
+  \item \textbf{Texte et modèle sont au même niveau.} Le backlog ShopNow existe en deux versions
+        (le \texttt{.xmi} et le \texttt{.txt}) qui disent la même chose : ce sont deux
+        représentations du même M1 dans deux espaces techniques, reliées par la M2T.
+\end{itemize}
+
+\subsection*{6.c -- Transformation modèle-à-texte (M2T) en OCL}
+
+La M2T est spécifiée par une opération OCL \texttt{toText()} sur chaque classe de MM user stories.
+Chaque opération renvoie une chaîne : elle \textbf{navigue} dans le modèle (par exemple
+\texttt{self.epics}) et \textbf{concatène} des morceaux de texte avec \texttt{concat}. Le résultat
+complet est \texttt{b.toText()}, où \texttt{b} est le backlog. Le code est dans
+\texttt{ocl/backlog2text.ocl}.
+
+{\footnotesize
+\begin{verbatim}
+context Backlog
+def: toText() : String =
+  'Backlog : '.concat(self.name).concat('\n')
+    .concat(self.epics->iterate(e; acc : String = '' | acc.concat(e.toText())))
+
+context Epic
+def: toText() : String =
+  'Epic : '.concat(self.title).concat('\n')
+    .concat(self.stories->iterate(s; acc : String = '' | acc.concat(s.toText())))
+
+context UserStory
+def: priorityText() : String =
+  if self.priority = Priority::High then 'High'
+  else if self.priority = Priority::Medium then 'Medium'
+  else 'Low'
+  endif endif
+
+context UserStory
+def: afin() : String =
+  if self.soThat.substring(1, 2) = 'qu' then ', afin ' else ', afin de ' endif
+
+context UserStory
+def: toText() : String =
+  'Story ['.concat(self.priorityText()).concat(', ')
+    .concat(self.estimate.toString()).concat('] : En tant que ')
+    .concat(self.role).concat(', je veux ').concat(self.want)
+    .concat(self.afin()).concat(self.soThat).concat('.').concat('\n')
+    .concat(self.criteria->iterate(c; acc : String = '' | acc.concat(c.toText())))
+
+context AcceptanceCriterion
+def: toText() : String =
+  'Critère : Étant donné '.concat(self.givenClause)
+    .concat(', quand ').concat(self.whenClause)
+    .concat(', alors ').concat(self.thenClause).concat('.').concat('\n')
+\end{verbatim}
+}
+
+\textbf{Explications.}
+\begin{itemize}
+  \item \textbf{Une opération par règle de la grammaire} : \texttt{Backlog::toText()} produit
+        \texttt{<backlog>}, \texttt{Epic::toText()} produit \texttt{<epic>}, etc. Chaque opération
+        écrit sa propre ligne puis appelle \texttt{toText()} sur ce qu'elle contient : c'est la
+        même structure emboîtée que la grammaire.
+  \item \texttt{iterate} parcourt une collection et accumule le texte dans \texttt{acc}, qui
+        part de la chaîne vide.
+  \item \texttt{priorityText()} transforme la valeur d'énumération en texte, et
+        \texttt{estimate.toString()} transforme l'entier en texte.
+  \item \texttt{afin()} choisit « afin » devant un « afin de » qui commence par « qu »
+        (règle \texttt{<afin>} de la grammaire).
+  \item \texttt{'\textbackslash n'} représente le retour à la ligne (\texttt{<nl>}).
+\end{itemize}
+
+\textbf{Ordre de sortie (sortie déterministe).} Les références \texttt{epics}, \texttt{stories} et
+\texttt{criteria} sont ordonnées (propriété \texttt{ordered = true}, valeur par défaut en Ecore), et
+\texttt{iterate} les parcourt dans cet ordre. On produit donc : le backlog, puis ses epics dans
+l'ordre de \texttt{epics} ; dans chaque epic, ses stories dans l'ordre de \texttt{stories}
+(pour ShopNow, celui fixé par la transformation ATL : r1, r2, r4, r3) ; sous chaque story, ses
+critères dans l'ordre de \texttt{criteria}. Le même modèle donne donc toujours le même texte.
+
+\subsection*{6.d -- Application au backlog ShopNow}
+
+On évalue \texttt{b.toText()} sur le backlog produit en question 5
+(\texttt{backlog\_ShopNow\_genere.xmi}). Le texte obtenu est enregistré dans
+\texttt{text/backlog\_ShopNow.txt} :
+
+\begin{center}
+\fbox{\begin{minipage}{0.96\textwidth}
+\footnotesize\ttfamily\raggedright
+Backlog : Backlog RGPD ShopNow\\
+Epic : Droits des personnes concernées\\
+Story [High, 2] : En tant que client, je veux consulter mes données personnelles, afin de savoir ce qui est traité sur moi.\\
+Critère : Étant donné un client authentifié, quand il demande l'accès à ses données, alors les données suivantes lui sont présentées : nom, adresse, historique d'achats.\\
+Story [Low, 5] : En tant que client, je veux récupérer mes données dans un format réutilisable, afin de les transférer à un autre service.\\
+Critère : Étant donné un client authentifié, quand il demande l'export de ses données, alors les données suivantes sont exportées : nom, adresse.\\
+Story [Medium, 3] : En tant que client, je veux corriger mes données personnelles, afin qu'elles soient exactes.\\
+Critère : Étant donné un client authentifié, quand il modifie une de ses données, alors la donnée est mise à jour et la modification confirmée.\\
+Story [High, 2] : En tant que vendeur, je veux consulter mes données personnelles, afin de savoir ce qui est traité sur moi.\\
+Critère : Étant donné un vendeur authentifié, quand il demande l'accès à ses données, alors les données suivantes lui sont présentées : nom, IBAN.
+\end{minipage}}
+\end{center}
+
+\textbf{Vérification de la conformité à la grammaire.} On dérive le texte à partir de
+\texttt{<backlog>}, règle par règle. Cette vérification a aussi été faite par un script qui traduit
+chaque règle de la grammaire en expression régulière et teste le texte complet : il est reconnu.
+
+\begin{center}
+\small
+\begin{tabular}{|l|p{9.6cm}|c|}
+\hline
+\textbf{Règle} & \textbf{Dans le texte obtenu} & \textbf{OK} \\ \hline
+\texttt{<backlog>} & ligne « Backlog : \ldots » suivie d'un epic (au moins un) & $\checkmark$ \\ \hline
+\texttt{<epic>} & ligne « Epic : \ldots » suivie de 4 stories (au moins une) & $\checkmark$ \\ \hline
+\texttt{<story>} & 4 lignes « Story [\ldots] : En tant que \ldots, je veux \ldots, afin (de) \ldots. », chacune suivie d'un critère & $\checkmark$ \\ \hline
+\texttt{<critere>} & 4 lignes « Critère : Étant donné \ldots, quand \ldots, alors \ldots. » & $\checkmark$ \\ \hline
+\texttt{<priorite>} & High, Low, Medium, High : valeurs autorisées & $\checkmark$ \\ \hline
+\texttt{<entier>} & 2, 5, 3, 2 & $\checkmark$ \\ \hline
+\texttt{<afin>} & « afin de » pour us1, us2, us4 ; « afin » pour us3 (« qu'elles\ldots ») & $\checkmark$ \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Conclusion.} Le texte obtenu est conforme à la grammaire de 6.a. La chaîne est complète :
+le modèle ShopNow (MM privacy) est transformé par ATL en backlog (MM user stories), lui-même
+transformé en texte conforme à la grammaire du backlog.

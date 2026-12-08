@@ -1,0 +1,49 @@
+-- Question 6.c : transformation M2T de MM user stories vers le texte du backlog
+-- Spécifiée par des opérations OCL qui renvoient des String (navigation + concaténation).
+-- '\n' désigne le retour à la ligne (séquence d'échappement acceptée par Eclipse OCL).
+import '../metamodels/userstories.ecore'
+
+package userstories
+
+-- Backlog : sa ligne, puis ses epics dans l'ordre de la référence epics
+context Backlog
+def: toText() : String =
+  'Backlog : '.concat(self.name).concat('\n')
+    .concat(self.epics->iterate(e; acc : String = '' | acc.concat(e.toText())))
+
+-- Epic : sa ligne, puis ses stories dans l'ordre de la référence stories
+context Epic
+def: toText() : String =
+  'Epic : '.concat(self.title).concat('\n')
+    .concat(self.stories->iterate(s; acc : String = '' | acc.concat(s.toText())))
+
+-- UserStory : la priorité en texte
+context UserStory
+def: priorityText() : String =
+  if self.priority = Priority::High then 'High'
+  else if self.priority = Priority::Medium then 'Medium'
+  else 'Low'
+  endif endif
+
+-- UserStory : « afin » devant « qu'… », « afin de » sinon (afin qu'elles soient exactes)
+context UserStory
+def: afin() : String =
+  if self.soThat.substring(1, 2) = 'qu' then ', afin ' else ', afin de ' endif
+
+-- UserStory : sa ligne, puis ses critères dans l'ordre de la référence criteria
+context UserStory
+def: toText() : String =
+  'Story ['.concat(self.priorityText()).concat(', ')
+    .concat(self.estimate.toString()).concat('] : En tant que ')
+    .concat(self.role).concat(', je veux ').concat(self.want)
+    .concat(self.afin()).concat(self.soThat).concat('.').concat('\n')
+    .concat(self.criteria->iterate(c; acc : String = '' | acc.concat(c.toText())))
+
+-- AcceptanceCriterion : une ligne Given / When / Then
+context AcceptanceCriterion
+def: toText() : String =
+  'Critère : Étant donné '.concat(self.givenClause)
+    .concat(', quand ').concat(self.whenClause)
+    .concat(', alors ').concat(self.thenClause).concat('.').concat('\n')
+
+endpackage

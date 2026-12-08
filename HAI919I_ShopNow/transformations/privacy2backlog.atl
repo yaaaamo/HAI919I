@@ -1,0 +1,97 @@
+-- @atlcompiler emftvm
+-- @path Privacy=/HAI919I_ShopNow/metamodels/privacy.ecore
+-- @path US=/HAI919I_ShopNow/metamodels/userstories.ecore
+
+-- Question 5.b : transformation M2M de MM privacy vers MM user stories
+module privacy2backlog;
+create OUT : US from IN : Privacy;
+
+-- ===================== Helpers =====================
+
+-- « je veux » selon le type de droit
+helper context Privacy!Right def : want : String =
+	if self.kind = #Access then 'consulter mes données personnelles'
+	else if self.kind = #Rectification then 'corriger mes données personnelles'
+	else 'récupérer mes données dans un format réutilisable'
+	endif endif;
+
+-- « afin de » selon le type de droit
+helper context Privacy!Right def : soThat : String =
+	if self.kind = #Access then 'savoir ce qui est traité sur moi'
+	else if self.kind = #Rectification then 'qu\'elles soient exactes'
+	else 'les transférer à un autre service'
+	endif endif;
+
+-- priorité par défaut : Access = High, Rectification = Medium, Portability = Low
+helper context Privacy!Right def : prio : US!Priority =
+	if self.kind = #Access then #High
+	else if self.kind = #Rectification then #Medium
+	else #Low
+	endif endif;
+
+-- estimation par défaut : Access = 2, Rectification = 3, Portability = 5
+helper context Privacy!Right def : estim : Integer =
+	if self.kind = #Access then 2
+	else if self.kind = #Rectification then 3
+	else 5
+	endif endif;
+
+-- colle une liste de noms avec des virgules : 'nom, adresse'
+helper def : join(names : Sequence(String)) : String =
+	names->iterate(n; acc : String = '' |
+		if acc = '' then n else acc + ', ' + n endif);
+
+-- clause « quand » du critère
+helper context Privacy!Right def : whenText : String =
+	if self.kind = #Access then 'il demande l\'accès à ses données'
+	else if self.kind = #Rectification then 'il modifie une de ses données'
+	else 'il demande l\'export de ses données'
+	endif endif;
+
+-- clause « alors » du critère : Access liste toutes les données,
+-- Portability seulement celles dont portable = true
+helper context Privacy!Right def : thenText : String =
+	if self.kind = #Access then
+		'les données suivantes lui sont présentées : '
+		+ thisModule.join(self.subject.data->collect(d | d.name))
+	else if self.kind = #Rectification then
+		'la donnée est mise à jour et la modification confirmée'
+	else
+		'les données suivantes sont exportées : '
+		+ thisModule.join(self.subject.data->select(d | d.portable)->collect(d | d.name))
+	endif endif;
+
+-- ===================== Règles =====================
+
+-- une Application donne un Backlog contenant un Epic
+rule Application2Backlog {
+	from a : Privacy!Application
+	to b : US!Backlog (
+			name <- 'Backlog RGPD ' + a.name,
+			epics <- Sequence{e}
+		),
+		e : US!Epic (
+			title <- 'Droits des personnes concernées',
+			-- droits dans l'ordre des catégories puis de rights : r1, r2, r4, r3
+			-- (ATL remplace chaque Right par la UserStory créée par Right2Story)
+			stories <- a.subjects->collect(s | s.rights)->flatten()
+		)
+}
+
+-- un Right donne une UserStory et son critère d'acceptation
+rule Right2Story {
+	from r : Privacy!Right
+	to u : US!UserStory (
+			role <- r.subject.role,
+			want <- r.want,
+			soThat <- r.soThat,
+			priority <- r.prio,
+			estimate <- r.estim,
+			criteria <- Sequence{c}
+		),
+		c : US!AcceptanceCriterion (
+			givenClause <- 'un ' + r.subject.role + ' authentifié',
+			whenClause <- r.whenText,
+			thenClause <- r.thenText
+		)
+}

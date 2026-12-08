@@ -1,0 +1,282 @@
+% =====================================================================
+% Section 5 du rapport (partie B) : à insérer après la 4.c, avant les annexes.
+% Packages à avoir dans le préambule : tikz (avec \usetikzlibrary{arrows.meta,positioning}),
+% amssymb (pour \checkmark).
+% =====================================================================
+
+\section{Question 5 -- Transformation modèle-à-modèle (M2M) en ATL}
+
+Les questions 5 et 6 construisent la partie automatique de la chaîne (figure~\ref{fig:chaine}) :
+une transformation modèle-à-modèle (M2M) produit le backlog à partir du modèle ShopNow, puis une
+transformation modèle-à-texte (M2T) en produit la version textuelle.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, minimum height=1.1cm, text width=2.9cm, font=\small},
+  mm/.style={draw, fill=gray!10, align=center, minimum height=0.8cm, text width=3.4cm, font=\small},
+  tr/.style={-{Stealth[length=3mm]}, very thick},
+  cf/.style={-{Stealth[length=2mm]}, dashed}]
+  \node[box, fill=blue!8]   (shop) at (0,0)   {\textbf{ShopNow}\\\texttt{.xmi} (M1)};
+  \node[box, fill=green!8]  (back) at (5.6,0) {\textbf{backlog}\\\texttt{.xmi} (M1)};
+  \node[box, fill=orange!10](txt)  at (11.2,0){\textbf{backlog}\\\texttt{.txt} (texte)};
+  \node[mm] (mmp) at (0,2.2)   {MM privacy (M2)};
+  \node[mm] (mmu) at (5.6,2.2) {MM user stories (M2)};
+  \node[mm] (bnf) at (11.2,2.2){grammaire EBNF (6.a)};
+  \draw[tr] (shop) -- node[above, font=\footnotesize]{Q5 : M2M} node[below, font=\footnotesize]{ATL} (back);
+  \draw[tr] (back) -- node[above, font=\footnotesize]{Q6 : M2T} node[below, font=\footnotesize]{OCL \texttt{toText()}} (txt);
+  \draw[cf] (shop) -- node[left, font=\footnotesize]{conforme à} (mmp);
+  \draw[cf] (back) -- node[left, font=\footnotesize]{conforme à} (mmu);
+  \draw[cf] (txt)  -- node[left, font=\footnotesize]{conforme à} (bnf);
+\end{tikzpicture}
+\caption{La chaîne automatique des questions 5 et 6.}
+\label{fig:chaine}
+\end{figure}
+
+\subsection*{5.a -- La notion de règle}
+
+Une règle ATL dit : \emph{pour chaque élément d'un certain type dans le modèle source}
+(motif source), \emph{crée un ou plusieurs éléments dans le modèle cible} (motif cible),
+\emph{et remplis-les} avec des expressions OCL (bindings). ATL est \textbf{déclaratif} :
+on écrit la règle une seule fois, et c'est le moteur ATL qui l'applique automatiquement
+à tous les éléments concernés, sans boucle ni ordre d'exécution à écrire.
+
+Sur la règle d'exemple \texttt{Subject2Story} :
+\begin{itemize}
+  \item \textbf{Motif source :} \texttt{from s : Privacy!DataSubject}. La règle s'applique
+        à chaque \texttt{DataSubject} (catégorie de personnes) du modèle source, désigné
+        par \texttt{s}. Pour ShopNow : le client et le vendeur.
+  \item \textbf{Motif cible :} \texttt{to u : US!UserStory (\ldots)}. Pour chaque
+        \texttt{DataSubject} trouvé, la règle crée une \texttt{UserStory}, conforme au
+        métamodèle cible MM user stories, désignée par \texttt{u}.
+  \item \textbf{Bindings OCL :} les lignes avec \texttt{<-}. Chacune remplit un attribut de
+        la \texttt{UserStory} créée. \texttt{role} est recopié depuis la personne
+        (\texttt{s.role}) ; \texttt{want} et \texttt{soThat} reçoivent toujours le même texte.
+  \item \textbf{Ce que produit la règle :} sur ShopNow, elle crée 2 user stories, une pour
+        le client et une pour le vendeur, avec le même texte « consulter mes données
+        personnelles ».
+\end{itemize}
+
+\textbf{Limites.} Il faudrait une story par \emph{droit} (4 pour ShopNow), et non une par
+personne. Le texte ne dépend pas du type de droit, et la priorité, l'estimation et le
+critère d'acceptation ne sont pas renseignés. Les stories ne sont rangées dans aucun backlog.
+Le résultat ne respecte donc pas MM user stories (multiplicité \texttt{criteria 1..*},
+invariant \texttt{estimationPositive}).
+
+\subsection*{5.b -- La transformation \texttt{privacy2backlog}}
+
+\textbf{Principe : une user story par droit}, rangées dans un epic, lui-même rangé dans un
+backlog. Le rôle de la story vient de la personne qui possède le droit ; les textes, la
+priorité et l'estimation dépendent du type de droit, avec exactement les conventions
+de la question 4.b. La transformation comporte deux règles (figure~\ref{fig:regles})
+et des helpers.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  src/.style={draw, fill=blue!8, rounded corners, align=left, text width=3.6cm, font=\small},
+  tgt/.style={draw, fill=green!8, rounded corners, align=left, text width=5.2cm, font=\small},
+  r/.style={-{Stealth[length=3mm]}, thick}]
+  \node[src] (a) at (0,0)    {\texttt{app : Application}\\\quad name = "ShopNow"};
+  \node[tgt] (b) at (9.2,0)  {\texttt{b : Backlog}\\\texttt{e : Epic}};
+  \node[src] (r) at (0,-2.2) {\texttt{r1, r2, r4 : Right} (client)\\\texttt{r3 : Right} (vendeur)};
+  \node[tgt] (u) at (9.2,-2.2) {\texttt{us1..us4 : UserStory}\\\texttt{c1..c4 : AcceptanceCriterion}};
+  \draw[r] (a) -- node[above, font=\footnotesize]{\texttt{Application2Backlog}} node[below, font=\footnotesize]{1 déclenchement} (b);
+  \draw[r] (r) -- node[above, font=\footnotesize]{\texttt{Right2Story}} node[below, font=\footnotesize]{4 déclenchements} (u);
+  \draw[-{Stealth[length=2mm]}, dashed] (b.south) -- node[right, font=\footnotesize]{\texttt{stories}} (u.north);
+\end{tikzpicture}
+\caption{Les deux règles de \texttt{privacy2backlog} appliquées à ShopNow (bleu : modèle source,
+vert : modèle cible). Le lien \texttt{stories} est obtenu par résolution implicite.}
+\label{fig:regles}
+\end{figure}
+
+{\footnotesize
+\begin{verbatim}
+module privacy2backlog;
+create OUT : US from IN : Privacy;
+
+-- « je veux » selon le type de droit
+helper context Privacy!Right def : want : String =
+  if self.kind = #Access then 'consulter mes données personnelles'
+  else if self.kind = #Rectification then 'corriger mes données personnelles'
+  else 'récupérer mes données dans un format réutilisable'
+  endif endif;
+
+-- « afin de » selon le type de droit
+helper context Privacy!Right def : soThat : String =
+  if self.kind = #Access then 'savoir ce qui est traité sur moi'
+  else if self.kind = #Rectification then 'qu\'elles soient exactes'
+  else 'les transférer à un autre service'
+  endif endif;
+
+-- priorité par défaut : Access = High, Rectification = Medium, Portability = Low
+helper context Privacy!Right def : prio : US!Priority =
+  if self.kind = #Access then #High
+  else if self.kind = #Rectification then #Medium
+  else #Low
+  endif endif;
+
+-- estimation par défaut : Access = 2, Rectification = 3, Portability = 5
+helper context Privacy!Right def : estim : Integer =
+  if self.kind = #Access then 2
+  else if self.kind = #Rectification then 3
+  else 5
+  endif endif;
+
+-- colle une liste de noms avec des virgules : 'nom, adresse'
+helper def : join(names : Sequence(String)) : String =
+  names->iterate(n; acc : String = '' |
+    if acc = '' then n else acc + ', ' + n endif);
+
+-- clause « quand » du critère
+helper context Privacy!Right def : whenText : String =
+  if self.kind = #Access then 'il demande l\'accès à ses données'
+  else if self.kind = #Rectification then 'il modifie une de ses données'
+  else 'il demande l\'export de ses données'
+  endif endif;
+
+-- clause « alors » : Access liste toutes les données,
+-- Portability seulement celles dont portable = true
+helper context Privacy!Right def : thenText : String =
+  if self.kind = #Access then
+    'les données suivantes lui sont présentées : '
+    + thisModule.join(self.subject.data->collect(d | d.name))
+  else if self.kind = #Rectification then
+    'la donnée est mise à jour et la modification confirmée'
+  else
+    'les données suivantes sont exportées : '
+    + thisModule.join(self.subject.data->select(d | d.portable)
+                                       ->collect(d | d.name))
+  endif endif;
+
+-- une Application donne un Backlog contenant un Epic
+rule Application2Backlog {
+  from a : Privacy!Application
+  to b : US!Backlog (
+       name  <- 'Backlog RGPD ' + a.name,
+       epics <- Sequence{e}
+     ),
+     e : US!Epic (
+       title   <- 'Droits des personnes concernées',
+       -- ordre : catégories puis droits, soit r1, r2, r4, r3
+       stories <- a.subjects->collect(s | s.rights)->flatten()
+     )
+}
+
+-- un Right donne une UserStory et son critère d'acceptation
+rule Right2Story {
+  from r : Privacy!Right
+  to u : US!UserStory (
+       role     <- r.subject.role,
+       want     <- r.want,
+       soThat   <- r.soThat,
+       priority <- r.prio,
+       estimate <- r.estim,
+       criteria <- Sequence{c}
+     ),
+     c : US!AcceptanceCriterion (
+       givenClause <- 'un ' + r.subject.role + ' authentifié',
+       whenClause  <- r.whenText,
+       thenClause  <- r.thenText
+     )
+}
+\end{verbatim}
+}
+
+\textbf{Explications.}
+\begin{itemize}
+  \item \textbf{Règle \texttt{Application2Backlog}} : à partir de l'application, elle crée
+        le backlog « Backlog RGPD ShopNow » et l'epic « Droits des personnes
+        concernées ». Le binding \texttt{stories} parcourt les catégories puis leurs
+        droits ; ATL remplace automatiquement chaque \texttt{Right} par la
+        \texttt{UserStory} créée à partir de lui par \texttt{Right2Story}
+        (résolution implicite des liens).
+  \item \textbf{Règle \texttt{Right2Story}} : son motif source est \texttt{Right}, et non
+        \texttt{DataSubject} comme en 5.a : elle se déclenche donc une fois par droit.
+        Elle crée une \texttt{UserStory} et son \texttt{AcceptanceCriterion}. Le rôle vient
+        de \texttt{r.subject.role}, c'est-à-dire de la personne qui possède le droit.
+  \item \textbf{Helpers} (\texttt{want}, \texttt{soThat}, \texttt{prio}, \texttt{estim},
+        \texttt{whenText}, \texttt{thenText}) : de petites fonctions « si\ldots{} sinon »
+        qui donnent la bonne valeur selon le type de droit. Le helper \texttt{join}
+        colle une liste de noms avec des virgules.
+  \item \textbf{Valeurs par défaut} : la priorité et l'estimation ne se déduisent pas du
+        modèle source. On applique les mêmes règles que dans l'oracle :
+        Access = High / 2, Rectification = Medium / 3, Portability = Low / 5.
+  \item \textbf{Portabilité} : le helper \texttt{thenText} filtre les données avec
+        \texttt{select(d | d.portable)}. Pour le client, on obtient donc « nom, adresse »,
+        sans l'historique d'achats (\texttt{portable = false}).
+\end{itemize}
+
+\subsection*{5.c -- Application à ShopNow et vérification}
+
+On applique \texttt{privacy2backlog} au modèle \texttt{ShopNow.xmi}, à la main en suivant
+les règles ; le résultat a aussi été vérifié par une simulation (script reproduisant les règles
+et comparant le résultat à l'oracle). La règle \texttt{Application2Backlog} se déclenche 1 fois,
+et la règle \texttt{Right2Story} 4 fois (une par droit, dans l'ordre r1, r2, r4, r3). Le tableau
+suivant détaille le calcul des helpers pour chaque droit.
+
+\begin{center}
+\small
+\begin{tabular}{|l|l|l|l|c|p{5.2cm}|}
+\hline
+\textbf{Droit} & \textbf{kind} & \textbf{role} & \textbf{want} & \textbf{prio / estim} & \textbf{thenText} \\ \hline
+r1 & Access & client & consulter\ldots & High / 2 & \ldots{} : nom, adresse, historique d'achats \\ \hline
+r2 & Portability & client & récupérer\ldots & Low / 5 & \ldots{} : nom, adresse (d3 filtrée, non portable) \\ \hline
+r4 & Rectification & client & corriger\ldots & Medium / 3 & la donnée est mise à jour\ldots \\ \hline
+r3 & Access & vendeur & consulter\ldots & High / 2 & \ldots{} : nom, IBAN \\ \hline
+\end{tabular}
+\end{center}
+
+Le modèle obtenu est enregistré dans \texttt{backlog\_ShopNow\_genere.xmi} :
+
+{\footnotesize
+\begin{verbatim}
+b : Backlog  [name = "Backlog RGPD ShopNow"]
++-- e : Epic  [title = "Droits des personnes concernées"]
+    +-- us1 (de r1) : client  | consulter mes données personnelles | High / 2
+    |     +-- c1 : un client authentifié / il demande l'accès à ses données /
+    |              les données suivantes lui sont présentées : nom, adresse, historique d'achats
+    +-- us2 (de r2) : client  | récupérer mes données dans un format réutilisable | Low / 5
+    |     +-- c2 : un client authentifié / il demande l'export de ses données /
+    |              les données suivantes sont exportées : nom, adresse
+    +-- us3 (de r4) : client  | corriger mes données personnelles | Medium / 3
+    |     +-- c3 : un client authentifié / il modifie une de ses données /
+    |              la donnée est mise à jour et la modification confirmée
+    +-- us4 (de r3) : vendeur | consulter mes données personnelles | High / 2
+          +-- c4 : un vendeur authentifié / il demande l'accès à ses données /
+                   les données suivantes lui sont présentées : nom, IBAN
+\end{verbatim}
+}
+
+\textbf{Vérification des contraintes de MM user stories (question 3).}
+
+\begin{center}
+\small
+\begin{tabular}{|l|p{8.5cm}|c|}
+\hline
+\textbf{Contrainte} & \textbf{Vérification sur le backlog obtenu} & \textbf{OK} \\ \hline
+\texttt{estimationPositive} & estimations 2, 5, 3, 2 : toutes $> 0$ & $\checkmark$ \\ \hline
+\texttt{texteNonVide} & rôle, « je veux » et « afin de » renseignés dans les 4 stories & $\checkmark$ \\ \hline
+\texttt{pasDeStoryEnDouble} & les 4 couples rôle + « je veux » sont différents (us1 et us4 ont le même « je veux » mais pas le même rôle) & $\checkmark$ \\ \hline
+\texttt{titresEpicsDistincts} & un seul epic & $\checkmark$ \\ \hline
+Multiplicités \texttt{1..*} & 1 epic dans le backlog, 4 stories dans l'epic, 1 critère par story & $\checkmark$ \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Comparaison avec l'oracle (question 4.b).}
+
+\begin{center}
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Story} & \textbf{Rôle} & \textbf{want / soThat} & \textbf{Prio. / Est.} & \textbf{Critère} & \textbf{Identique} \\ \hline
+us1 (r1) & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\ \hline
+us2 (r2) & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ (sans d3, non portable) & $\checkmark$ \\ \hline
+us3 (r4) & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\ \hline
+us4 (r3) & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Conclusion.} Le modèle obtenu respecte toutes les contraintes de MM user stories et
+il est identique, story par story et dans le même ordre, au backlog écrit à la main en 4.b.
+La transformation est donc correcte pour ShopNow.
