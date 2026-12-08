@@ -8,7 +8,7 @@ un backlog de user stories (conforme à MM user stories), puis une transformatio
 produit sa version textuelle.
 
 - Rapport : `HAI919I_ShopNow/rapport/Rapport IDM ShopNow final.pdf`
-- Vidéo : VIDEO_LINK
+- Vidéo : https://youtu.be/G0u452Z77JY
 
 ## Contenu
 
