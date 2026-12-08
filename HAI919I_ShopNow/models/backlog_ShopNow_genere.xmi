@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ASCII"?>
+<us:Backlog xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:us="http://www.example.org/userstories" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.example.org/userstories ../metamodels/userstories.ecore" name="Backlog RGPD ShopNow">
+  <epics title="Droits des personnes concern&#xe9;es">
+    <stories role="client" want="consulter mes donn&#xe9;es personnelles" soThat="savoir ce qui est trait&#xe9; sur moi" estimate="2">
+      <criteria givenClause="un client authentifi&#xe9;" whenClause="il demande l'acc&#xe8;s &#xe0; ses donn&#xe9;es" thenClause="les donn&#xe9;es suivantes lui sont pr&#xe9;sent&#xe9;es : nom, adresse, historique d'achats"/>
+    </stories>
+    <stories role="client" want="r&#xe9;cup&#xe9;rer mes donn&#xe9;es dans un format r&#xe9;utilisable" soThat="les transf&#xe9;rer &#xe0; un autre service" priority="Low" estimate="5">
+      <criteria givenClause="un client authentifi&#xe9;" whenClause="il demande l'export de ses donn&#xe9;es" thenClause="les donn&#xe9;es suivantes sont export&#xe9;es : nom, adresse"/>
+    </stories>
+    <stories role="client" want="corriger mes donn&#xe9;es personnelles" soThat="qu'elles soient exactes" priority="Medium" estimate="3">
+      <criteria givenClause="un client authentifi&#xe9;" whenClause="il modifie une de ses donn&#xe9;es" thenClause="la donn&#xe9;e est mise &#xe0; jour et la modification confirm&#xe9;e"/>
+    </stories>
+    <stories role="vendeur" want="consulter mes donn&#xe9;es personnelles" soThat="savoir ce qui est trait&#xe9; sur moi" estimate="2">
+      <criteria givenClause="un vendeur authentifi&#xe9;" whenClause="il demande l'acc&#xe8;s &#xe0; ses donn&#xe9;es" thenClause="les donn&#xe9;es suivantes lui sont pr&#xe9;sent&#xe9;es : nom, IBAN"/>
+    </stories>
+  </epics>
+</us:Backlog>
